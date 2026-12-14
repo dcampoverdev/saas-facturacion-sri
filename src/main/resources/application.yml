@@ -1,0 +1,73 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: saas-facturacion
+  jackson:
+    default-property-inclusion: non_null
+    time-zone: America/Guayaquil
+
+# --- Seguridad JWT (el secreto real se inyecta por variable de entorno en la nube) ---
+jwt:
+  secret: ${JWT_SECRET:CSE6052-BIU-clave-secreta-de-desarrollo-local-NO-USAR-EN-PRODUCCION-0123456789abcdef}
+  expiration: ${JWT_EXPIRATION:3600}         # segundos
+  issuer: ${JWT_ISSUER:biu-cse6052-saas-facturacion}
+
+# --- Clientes (empresas suscritas). Sin base de datos: clientes fijos de demostración ---
+saas:
+  clientes:
+    - username: ${DEMO_USER:cliente-demo}
+      password: ${DEMO_PASSWORD:123456}
+      tipo-cliente: EMPRESA
+      plan: PREMIUM
+      cuota-facturas: 500
+      secuencial-inicial: ${SECUENCIAL_INICIAL:1}
+      emisor:
+        ruc: ${EMISOR_RUC:1792345678001}
+        razon-social: ${EMISOR_RAZON_SOCIAL:SOLUCIONES INFORMATICAS ANDINAS S.A.}
+        nombre-comercial: ${EMISOR_NOMBRE_COMERCIAL:SOLINFA}
+        dir-matriz: ${EMISOR_DIR_MATRIZ:Av. Amazonas N34-120 y Av. Atahualpa, Quito}
+        dir-establecimiento: ${EMISOR_DIR_ESTAB:Av. Amazonas N34-120 y Av. Atahualpa, Quito}
+        estab: ${EMISOR_ESTAB:001}
+        pto-emi: ${EMISOR_PTO_EMI:002}
+        obligado-contabilidad: ${EMISOR_OBLIGADO:SI}
+    - username: cliente-basico
+      password: ${BASICO_PASSWORD:basico2026}
+      tipo-cliente: EMPRESA
+      plan: BASICO
+      cuota-facturas: 3
+      secuencial-inicial: 1
+      emisor:
+        ruc: "1792345678001"
+        razon-social: SOLUCIONES INFORMATICAS ANDINAS S.A.
+        nombre-comercial: SOLINFA
+        dir-matriz: Av. Amazonas N34-120 y Av. Atahualpa, Quito
+        dir-establecimiento: Av. Amazonas N34-120 y Av. Atahualpa, Quito
+        estab: "001"
+        pto-emi: "003"
+        obligado-contabilidad: SI
+
+# --- Firma electrónica (.p12). Si FIRMA_P12_BASE64 está vacío se usa el certificado de PRUEBA autofirmado ---
+firma:
+  p12-base64: ${FIRMA_P12_BASE64:}
+  p12-password: ${FIRMA_P12_PASSWORD:demo2026}
+  p12-classpath: certs/firma-prueba-autofirmada.p12
+
+# --- Web services del SRI ---
+sri:
+  ambiente: 1   # 1 = pruebas, 2 = producción
+  recepcion-url: ${SRI_RECEPCION_URL:https://celcer.sri.gob.ec/comprobantes-electronicos-ws/RecepcionComprobantesOffline}
+  autorizacion-url: ${SRI_AUTORIZACION_URL:https://celcer.sri.gob.ec/comprobantes-electronicos-ws/AutorizacionComprobantesOffline}
+  timeout-segundos: 30
+  intentos-autorizacion: 4
+  espera-entre-intentos-ms: 3000
+  simulado: ${SRI_SIMULADO:false}   # true solo para pruebas locales sin acceso al SRI
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+  api-docs:
+    path: /v3/api-docs

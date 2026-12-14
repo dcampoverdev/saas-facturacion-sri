@@ -1,0 +1,9 @@
+target/
+*.log
+.idea/
+*.iml
+.vscode/
+# Nunca versionar firmas reales
+*.p12
+!src/main/resources/certs/firma-prueba-autofirmada.p12
+.env

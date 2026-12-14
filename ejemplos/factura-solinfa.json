@@ -1,0 +1,12 @@
+{
+  "comprador": {"tipoIdentificacion": "05", "identificacion": "1712345675", "razonSocial": "MARIA FERNANDA LOPEZ TORRES",
+    "direccion": "Calle Los Pinos E5-45, Cumbaya, Quito", "email": "mflopez@correo-ejemplo.ec", "telefono": "0991234567"},
+  "items": [
+    {"codigo": "P001", "descripcion": "Laptop 14 pulgadas Core i7 16GB RAM", "cantidad": 2, "precioUnitario": 650.00, "codigoPorcentajeIva": "4"},
+    {"codigo": "P002", "descripcion": "Mouse inalambrico ergonomico", "cantidad": 1, "precioUnitario": 25.00, "codigoPorcentajeIva": "4"},
+    {"codigo": "P003", "descripcion": "Monitor LED 24 pulgadas Full HD", "cantidad": 1, "precioUnitario": 180.00, "codigoPorcentajeIva": "4"},
+    {"codigo": "P004", "descripcion": "Cable HDMI 2 metros", "cantidad": 3, "precioUnitario": 8.50, "codigoPorcentajeIva": "4"}
+  ],
+  "pagos": [{"formaPago": "19", "total": 1760.08}],
+  "infoAdicional": {"Vendedor": "Ventas web"}
+}

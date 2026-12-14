@@ -1,0 +1,19 @@
+# Blueprint de Render: despliegue del SaaS como servicio web Docker (plan gratuito)
+services:
+  - type: web
+    name: saas-facturacion-sri
+    runtime: docker
+    plan: free
+    region: oregon
+    healthCheckPath: /v3/api-docs
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true          # Render genera un secreto aleatorio largo
+      - key: JWT_EXPIRATION
+        value: "3600"
+      - key: DEMO_PASSWORD
+        value: "123456"
+      - key: FIRMA_P12_BASE64        # opcional: firma .p12 real del emisor en Base64
+        sync: false
+      - key: FIRMA_P12_PASSWORD
+        sync: false
