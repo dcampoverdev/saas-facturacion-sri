@@ -39,20 +39,21 @@ saas:
       plan: BASICO
       cuota-facturas: 3
       secuencial-inicial: 1
-      emisor:
-        ruc: "1792345678001"
-        razon-social: SOLUCIONES INFORMATICAS ANDINAS S.A.
-        nombre-comercial: SOLINFA
-        dir-matriz: Av. Amazonas N34-120 y Av. Atahualpa, Quito
-        dir-establecimiento: Av. Amazonas N34-120 y Av. Atahualpa, Quito
-        estab: "001"
-        pto-emi: "003"
-        obligado-contabilidad: SI
+      emisor:   # mismo emisor, otro punto de emisión
+        ruc: ${EMISOR_RUC:1792345678001}
+        razon-social: ${EMISOR_RAZON_SOCIAL:SOLUCIONES INFORMATICAS ANDINAS S.A.}
+        nombre-comercial: ${EMISOR_NOMBRE_COMERCIAL:SOLINFA}
+        dir-matriz: ${EMISOR_DIR_MATRIZ:Av. Amazonas N34-120 y Av. Atahualpa, Quito}
+        dir-establecimiento: ${EMISOR_DIR_ESTAB:Av. Amazonas N34-120 y Av. Atahualpa, Quito}
+        estab: ${EMISOR_ESTAB:001}
+        pto-emi: ${EMISOR_PTO_EMI_BASICO:003}
+        obligado-contabilidad: ${EMISOR_OBLIGADO:SI}
 
 # --- Firma electrónica (.p12). Si FIRMA_P12_BASE64 está vacío se usa el certificado de PRUEBA autofirmado ---
 firma:
   p12-base64: ${FIRMA_P12_BASE64:}
-  p12-password: ${FIRMA_P12_PASSWORD:demo2026}
+  p12-password: ${FIRMA_P12_PASSWORD:}
+  p12-prueba-password: demo2026
   p12-classpath: certs/firma-prueba-autofirmada.p12
 
 # --- Web services del SRI ---

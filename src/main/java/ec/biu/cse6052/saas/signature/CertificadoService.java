@@ -30,7 +30,7 @@ public class CertificadoService {
     public CertificadoService(FirmaProperties props) throws Exception {
         boolean deprueba = props.p12Base64() == null || props.p12Base64().isBlank();
         KeyStore ks = KeyStore.getInstance("PKCS12");
-        char[] pwd = props.p12Password().toCharArray();
+        char[] pwd = (deprueba ? props.p12PruebaPassword() : props.p12Password()).toCharArray();
         try (InputStream in = deprueba ? new ClassPathResource(props.p12Classpath()).getInputStream()
                 : new ByteArrayInputStream(Base64.getMimeDecoder().decode(props.p12Base64()))) {
             ks.load(in, pwd);
