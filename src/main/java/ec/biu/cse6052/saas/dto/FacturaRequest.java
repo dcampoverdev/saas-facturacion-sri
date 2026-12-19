@@ -53,7 +53,7 @@ public record FacturaRequest(
             @Schema(description = "Forma de pago SRI (01 efectivo, 16 débito, 19 tarjeta crédito, 20 otros con sist. financiero)",
                     example = "19")
             @NotBlank @Pattern(regexp = "01|15|16|17|18|19|20|21", message = "forma de pago SRI no válida") String formaPago,
-            @Schema(example = "1760.08") @NotNull @PositiveOrZero @Digits(integer = 12, fraction = 2) BigDecimal total,
+            @Schema(example = "1495.00") @NotNull @PositiveOrZero @Digits(integer = 12, fraction = 2) BigDecimal total,
             @Schema(example = "30") @Positive Integer plazo,
             @Schema(example = "dias") @Size(max = 10) String unidadTiempo) {}
 }
