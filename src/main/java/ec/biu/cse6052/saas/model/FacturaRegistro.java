@@ -17,6 +17,7 @@ public class FacturaRegistro {
     public final String comprador;
     public final OffsetDateTime creadaEn = OffsetDateTime.now();
     public final List<FacturaResponse.Etapa> etapas = new ArrayList<>();
+    public volatile ec.biu.cse6052.saas.sri.EscenarioSri escenario = ec.biu.cse6052.saas.sri.EscenarioSri.REAL;
     public volatile String xmlFirmado;
     public volatile String estado;
     public volatile String estadoRecepcion;

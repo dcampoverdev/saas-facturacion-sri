@@ -13,6 +13,7 @@ public record FacturaResponse(
         String claveAcceso,
         String numeroFactura,
         String estado,
+        String descripcionEstado,
         String estadoRecepcion,
         String estadoAutorizacion,
         String numeroAutorizacion,

@@ -1,12 +1,37 @@
 {
-  "comprador": {"tipoIdentificacion": "05", "identificacion": "1712345675", "razonSocial": "MARIA FERNANDA LOPEZ TORRES",
-    "direccion": "Calle Los Pinos E5-45, Cumbaya, Quito", "email": "mflopez@correo-ejemplo.ec", "telefono": "0991234567"},
+  "infoTributaria": {
+    "ambiente": "1",
+    "tipoEmision": "1",
+    "codDoc": "01",
+    "estab": "001",
+    "ptoEmi": "002"
+  },
+  "emisor": {
+    "ruc": "1792345678001",
+    "razonSocial": "SOLUCIONES INFORMATICAS ANDINAS S.A.",
+    "nombreComercial": "SOLINFA",
+    "dirMatriz": "Av. Amazonas N34-120 y Av. Atahualpa, Quito",
+    "dirEstablecimiento": "Av. Amazonas N34-120 y Av. Atahualpa, Quito",
+    "obligadoContabilidad": "SI"
+  },
+  "comprador": {
+    "tipoIdentificacion": "05",
+    "identificacion": "1712345675",
+    "razonSocial": "MARIA FERNANDA LOPEZ TORRES",
+    "direccion": "Calle Los Pinos E5-45, Cumbaya, Quito",
+    "email": "mflopez@correo-ejemplo.ec",
+    "telefono": "0991234567"
+  },
   "items": [
-    {"codigo": "P001", "descripcion": "Laptop 14 pulgadas Core i7 16GB RAM", "cantidad": 2, "precioUnitario": 650.00, "codigoPorcentajeIva": "4"},
-    {"codigo": "P002", "descripcion": "Mouse inalambrico ergonomico", "cantidad": 1, "precioUnitario": 25.00, "codigoPorcentajeIva": "4"},
-    {"codigo": "P003", "descripcion": "Monitor LED 24 pulgadas Full HD", "cantidad": 1, "precioUnitario": 180.00, "codigoPorcentajeIva": "4"},
-    {"codigo": "P004", "descripcion": "Cable HDMI 2 metros", "cantidad": 3, "precioUnitario": 8.50, "codigoPorcentajeIva": "4"}
+    {"codigo": "P001", "descripcion": "Laptop 14 pulgadas Core i7 16GB RAM", "cantidad": 2, "precioUnitario": 650.00, "descuento": 0,
+     "impuestos": [{"codigo": "2", "codigoPorcentaje": "4", "tarifa": 15}]},
+    {"codigo": "P002", "descripcion": "Mouse inalambrico ergonomico", "cantidad": 1, "precioUnitario": 25.00, "descuento": 0,
+     "impuestos": [{"codigo": "2", "codigoPorcentaje": "4", "tarifa": 15}]},
+    {"codigo": "P003", "descripcion": "Monitor LED 24 pulgadas Full HD", "cantidad": 1, "precioUnitario": 180.00, "descuento": 0,
+     "impuestos": [{"codigo": "2", "codigoPorcentaje": "4", "tarifa": 15}]},
+    {"codigo": "P004", "descripcion": "Cable HDMI 2 metros", "cantidad": 3, "precioUnitario": 8.50, "descuento": 0,
+     "impuestos": [{"codigo": "2", "codigoPorcentaje": "4", "tarifa": 15}]}
   ],
-  "pagos": [{"formaPago": "19", "total": 1760.08}],
+  "pagos": [{"formaPago": "19", "total": 1760.08, "plazo": 30, "unidadTiempo": "dias"}],
   "infoAdicional": {"Vendedor": "Ventas web"}
 }

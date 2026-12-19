@@ -43,11 +43,13 @@ public class SriClient {
         this.http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(props.timeoutSegundos())).build();
     }
 
-    public boolean simulado() { return props.simulado(); }
-
     /** Envía el XML firmado (en Base64) al servicio de recepción. Estados: RECIBIDA / DEVUELTA. */
-    public RespuestaRecepcion enviar(String xmlFirmado) throws Exception {
-        if (props.simulado()) {
+    public RespuestaRecepcion enviar(String xmlFirmado, String claveAcceso, EscenarioSri esc) throws Exception {
+        if (esc != EscenarioSri.REAL) {
+            if (esc == EscenarioSri.DEVUELTA) {
+                return new RespuestaRecepcion("DEVUELTA", List.of(new MensajeSri("43", "CLAVE ACCESO REGISTRADA",
+                        "La clave de acceso " + claveAcceso + " ya fue registrada (respuesta SIMULADA)", "ERROR")), "<simulado/>");
+            }
             return new RespuestaRecepcion("RECIBIDA", List.of(), "<simulado/>");
         }
         String b64 = Base64.getEncoder().encodeToString(xmlFirmado.getBytes(StandardCharsets.UTF_8));
@@ -62,12 +64,17 @@ public class SriClient {
     }
 
     /** Consulta la autorización por clave de acceso. Estados: AUTORIZADO / NO AUTORIZADO / EN PROCESO. */
-    public RespuestaAutorizacion autorizar(String claveAcceso, String xmlFirmado) throws Exception {
-        if (props.simulado()) {
+    public RespuestaAutorizacion autorizar(String claveAcceso, String xmlFirmado, EscenarioSri esc) throws Exception {
+        if (esc != EscenarioSri.REAL) {
             String fecha = OffsetDateTime.now().toString();
-            return new RespuestaAutorizacion("AUTORIZADO", claveAcceso, fecha, "PRUEBAS", xmlFirmado,
-                    List.of(new MensajeSri("SIM", "Respuesta SIMULADA (sri.simulado=true): no se contactó al SRI", null, "ADVERTENCIA")),
-                    "<simulado/>");
+            MensajeSri sim = new MensajeSri("SIM", "Respuesta SIMULADA (escenario " + esc + "): no se contactó al SRI", null, "ADVERTENCIA");
+            return switch (esc) {
+                case NO_AUTORIZADO -> new RespuestaAutorizacion("NO AUTORIZADO", null, fecha, "PRUEBAS", xmlFirmado,
+                        List.of(new MensajeSri("39", "FIRMA INVALIDA", "La firma es invalida [Firma inválida (firma y/o certificados alterados)]", "ERROR"), sim),
+                        "<simulado/>");
+                case EN_PROCESO -> new RespuestaAutorizacion("EN PROCESO", null, null, null, null, List.of(sim), "<simulado/>");
+                default -> new RespuestaAutorizacion("AUTORIZADO", claveAcceso, fecha, "PRUEBAS", xmlFirmado, List.of(sim), "<simulado/>");
+            };
         }
         String soap = """
                 <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ec="http://ec.gob.sri.ws.autorizacion">\

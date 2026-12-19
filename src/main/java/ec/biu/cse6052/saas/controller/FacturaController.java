@@ -6,6 +6,7 @@ import ec.biu.cse6052.saas.dto.ValidacionResponse;
 import ec.biu.cse6052.saas.exception.NegocioException;
 import ec.biu.cse6052.saas.model.ClienteSaas;
 import ec.biu.cse6052.saas.service.ClienteService;
+import ec.biu.cse6052.saas.sri.EscenarioSri;
 import ec.biu.cse6052.saas.service.FacturacionService;
 import ec.biu.cse6052.saas.service.XmlFacturaService;
 import ec.biu.cse6052.saas.service.XsdValidatorService;
@@ -83,8 +84,10 @@ public class FacturaController {
     public FacturaResponse emitir(@Valid @RequestBody FacturaRequest req,
                                   @Parameter(description = "Incluir el RIDE en PDF (Base64) en la respuesta")
                                   @RequestParam(defaultValue = "false") boolean incluirPdf,
+                                  @Parameter(description = "Solo con SRI_SIMULADO=true: AUTORIZADO, NO_AUTORIZADO, DEVUELTA o EN_PROCESO. REAL envía al SRI de pruebas.")
+                                  @RequestParam(required = false) EscenarioSri escenarioSri,
                                   Authentication auth) {
-        return facturacion.emitir(req, cliente(auth), incluirPdf);
+        return facturacion.emitir(req, cliente(auth), incluirPdf, escenarioSri);
     }
 
     @GetMapping("/facturas")

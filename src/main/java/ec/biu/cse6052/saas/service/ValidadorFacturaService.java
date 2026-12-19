@@ -1,5 +1,6 @@
 package ec.biu.cse6052.saas.service;
 
+import ec.biu.cse6052.saas.config.SaasProperties;
 import ec.biu.cse6052.saas.dto.FacturaRequest;
 import ec.biu.cse6052.saas.dto.ValidacionResponse;
 import ec.biu.cse6052.saas.exception.NegocioException;
@@ -50,9 +51,21 @@ public class ValidadorFacturaService {
         if (f.fechaEmision() != null && f.fechaEmision().isAfter(hoy)) {
             errores.add("fechaEmision: no puede ser posterior a la fecha actual (" + hoy + ")");
         }
+        var trib = f.infoTributaria();
+        if (trib != null && trib.ambiente() != null && !trib.ambiente().equals(ambiente)) {
+            errores.add("infoTributaria.ambiente: el servicio está configurado para el ambiente " + ambiente + ("1".equals(ambiente) ? " (pruebas)" : " (producción)"));
+        }
         if (f.items() != null) {
             for (int i = 0; i < f.items().size(); i++) {
                 var it = f.items().get(i);
+                if (it.impuestos() != null && !it.impuestos().isEmpty()) {
+                    var imp = it.impuestos().get(0);
+                    if (it.codigoPorcentajeIva() != null && imp.codigoPorcentaje() != null && !it.codigoPorcentajeIva().equals(imp.codigoPorcentaje()))
+                        errores.add("items[" + i + "]: codigoPorcentajeIva y impuestos[0].codigoPorcentaje no coinciden");
+                    BigDecimal t = imp.codigoPorcentaje() == null ? null : TARIFAS_IVA.get(imp.codigoPorcentaje());
+                    if (t != null && imp.tarifa() != null && imp.tarifa().compareTo(t) != 0)
+                        errores.add("items[" + i + "].impuestos[0].tarifa: para el código " + imp.codigoPorcentaje() + " la tarifa es " + t.stripTrailingZeros().toPlainString());
+                }
                 if (it.cantidad() == null || it.precioUnitario() == null) continue;
                 BigDecimal bruto = it.cantidad().multiply(it.precioUnitario()).setScale(2, RoundingMode.HALF_UP);
                 BigDecimal desc = it.descuento() == null ? BigDecimal.ZERO : it.descuento();
@@ -72,7 +85,7 @@ public class ValidadorFacturaService {
         Map<String, BigDecimal> basePorCodigo = new TreeMap<>();
         BigDecimal totalSinImp = BigDecimal.ZERO, totalDesc = BigDecimal.ZERO;
         for (var it : f.items()) {
-            String cod = it.codigoPorcentajeIva() == null ? "4" : it.codigoPorcentajeIva();
+            String cod = codigoIva(it);
             BigDecimal tarifa = TARIFAS_IVA.get(cod);
             BigDecimal desc = (it.descuento() == null ? BigDecimal.ZERO : it.descuento()).setScale(2, RoundingMode.HALF_UP);
             BigDecimal subtotal = it.cantidad().multiply(it.precioUnitario()).setScale(2, RoundingMode.HALF_UP).subtract(desc);
@@ -109,12 +122,40 @@ public class ValidadorFacturaService {
             throw new NegocioException(HttpStatus.UNPROCESSABLE_ENTITY, "REGLAS_NEGOCIO", "La factura no cumple las reglas del SRI", erroresTotales);
         }
 
-        var emisor = cliente.emisor();
+        var emisor = emisorDe(f, cliente);
         LocalDate fecha = f.fechaEmision() != null ? f.fechaEmision() : LocalDate.now(ECUADOR);
         String secuencial = String.format("%09d", Long.parseLong(secuencialAsignado));
         String clave = claveAccesoService.generar(fecha, "01", emisor.ruc(), ambiente, emisor.estab(), emisor.ptoEmi(), secuencial, "1");
         return new FacturaCalculada(emisor, ambiente, secuencial, fecha, clave, f.comprador(), lineas, totales,
                 totalSinImp, totalDesc, importeTotal, pagos, f.infoAdicional());
+    }
+
+    /** Código de porcentaje de IVA del ítem: bloque impuestos, forma abreviada o 15 % por defecto. */
+    static String codigoIva(FacturaRequest.Item it) {
+        if (it.impuestos() != null && !it.impuestos().isEmpty()) return it.impuestos().get(0).codigoPorcentaje();
+        return it.codigoPorcentajeIva() == null ? "4" : it.codigoPorcentajeIva();
+    }
+
+    /**
+     * Emisor del comprobante: el de la suscripción, con los datos del JSON si se envían. El RUC del
+     * JSON debe ser el de la suscripción (un cliente no puede facturar a nombre de otro contribuyente).
+     */
+    public SaasProperties.Emisor emisorDe(FacturaRequest f, ClienteSaas cliente) {
+        var base = cliente.emisor();
+        var e = f.emisor();
+        var t = f.infoTributaria();
+        if (e != null && !base.ruc().equals(e.ruc())) {
+            throw new NegocioException(HttpStatus.FORBIDDEN, "EMISOR_NO_AUTORIZADO",
+                    "El RUC del emisor (" + e.ruc() + ") no corresponde a la suscripción del cliente autenticado");
+        }
+        return new SaasProperties.Emisor(base.ruc(),
+                e != null && e.razonSocial() != null ? e.razonSocial() : base.razonSocial(),
+                e != null && e.nombreComercial() != null ? e.nombreComercial() : base.nombreComercial(),
+                e != null && e.dirMatriz() != null ? e.dirMatriz() : base.dirMatriz(),
+                e != null && e.dirEstablecimiento() != null ? e.dirEstablecimiento() : base.dirEstablecimiento(),
+                t != null && t.estab() != null ? t.estab() : base.estab(),
+                t != null && t.ptoEmi() != null ? t.ptoEmi() : base.ptoEmi(),
+                e != null && e.obligadoContabilidad() != null ? e.obligadoContabilidad() : base.obligadoContabilidad());
     }
 
     public ValidacionResponse.Totales totales(FacturaCalculada fc) {

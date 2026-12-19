@@ -83,6 +83,26 @@ class FlujoFacturacionTest {
     }
 
     @Test
+    void escenariosDevuelvenLosCuatroEstados() throws Exception {
+        String h = "Bearer " + token();
+        String[][] casos = {{"AUTORIZADO", "AUTORIZADO"}, {"NO_AUTORIZADO", "NO AUTORIZADO"},
+                {"DEVUELTA", "DEVUELTA"}, {"EN_PROCESO", "RECIBIDA"}};
+        for (String[] c : casos) {
+            mvc.perform(post("/api/v1/facturas?escenarioSri=" + c[0]).header("Authorization", h)
+                            .contentType(MediaType.APPLICATION_JSON).content(factura()))
+                    .andExpect(status().isCreated()).andExpect(jsonPath("$.estado").value(c[1]));
+        }
+    }
+
+    @Test
+    void emisorDeOtroRucEsRechazado() throws Exception {
+        String h = "Bearer " + token();
+        mvc.perform(post("/api/v1/facturas").header("Authorization", h).contentType(MediaType.APPLICATION_JSON)
+                        .content(factura().replace("\"ruc\": \"1792345678001\"", "\"ruc\": \"0990000000001\"")))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.codigo").value("EMISOR_NO_AUTORIZADO"));
+    }
+
+    @Test
     void reglasDeNegocio() throws Exception {
         String h = "Bearer " + token();
         String mala = factura().replace("1712345675", "1712345678").replace("1760.08", "100.00");
