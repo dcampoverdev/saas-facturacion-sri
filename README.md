@@ -21,7 +21,7 @@ Autor: Ing. Darwin Campoverde · Módulo *Web Applications, Languages and Interc
 | POST | `/api/v1/facturas/xml` | JWT | Pasos 2-3: JSON → XML + validación XSD |
 | POST | `/api/v1/xml/validar` | JWT | Valida cualquier XML contra `factura_V2.1.0.xsd` |
 | POST | `/api/v1/facturas/firmar` | JWT | Pasos 2-4: XML firmado XAdES-BES |
-| POST | `/api/v1/facturas?incluirPdf=true` | JWT | **Flujo completo** (pasos 1-7) |
+| POST | `/api/v1/facturas?incluirPdf=true&escenarioSri=REAL` | JWT | **Flujo completo** (pasos 1-7) |
 | GET | `/api/v1/facturas` | JWT | Facturas del cliente |
 | GET | `/api/v1/facturas/{clave}` | JWT | Detalle con la traza de etapas |
 | GET | `/api/v1/facturas/{clave}/estado` | JWT | Re-consulta la autorización en el SRI |
@@ -29,6 +29,12 @@ Autor: Ing. Darwin Campoverde · Módulo *Web Applications, Languages and Interc
 | GET | `/api/v1/facturas/{clave}/pdf` | JWT | RIDE en PDF (XSL-FO + Apache FOP) |
 
 Errores con formato único (`timestamp, status, error, codigo, mensaje, path, detalles`): 400 JSON inválido, 401 token ausente/inválido/expirado, 422 reglas de negocio o XSD, 429 cuota agotada, 502 SRI no disponible.
+
+## Estados y escenarios del SRI
+
+El campo `estado` de la respuesta vale `RECIBIDA`, `DEVUELTA`, `AUTORIZADO` o `NO AUTORIZADO`.
+`escenarioSri=REAL` envía el comprobante al SRI de pruebas (celcer). Con `SRI_SIMULADO=true` también se aceptan los
+escenarios simulados `AUTORIZADO`, `NO_AUTORIZADO`, `DEVUELTA` y `EN_PROCESO` para demostrar cada estado.
 
 ## Clientes de demostración (sin base de datos)
 
