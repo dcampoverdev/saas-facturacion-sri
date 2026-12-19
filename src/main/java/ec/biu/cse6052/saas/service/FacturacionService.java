@@ -210,7 +210,8 @@ public class FacturacionService {
         reg.ambienteAutorizacion = aut.ambiente();
         if (!aut.mensajes().isEmpty()) reg.mensajesSri = aut.mensajes();
         // Estado final: AUTORIZADO / NO AUTORIZADO, o RECIBIDA si la autorización sigue en proceso
-        reg.estado = "EN PROCESO".equals(aut.estado()) || "PPR".equals(aut.estado()) ? "RECIBIDA" : aut.estado();
+        boolean pendiente = "EN PROCESO".equals(aut.estado()) || "PPR".equals(aut.estado());
+        reg.estado = !pendiente ? aut.estado() : "DEVUELTA".equals(reg.estadoRecepcion) ? "DEVUELTA" : "RECIBIDA";
         reg.etapa("AUTORIZACION_SRI", aut.estado(), aut.numeroAutorizacion() == null ? "" : "No. " + aut.numeroAutorizacion());
     }
 
